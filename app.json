@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "scvapp",
+    "slug": "scvapp",
+    "version": "1.0.0",
+    "plugins": [
+      "expo-sqlite"
+    ]
+  }
+}
