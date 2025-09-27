@@ -1,9 +1,9 @@
-
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import * as SQLite from 'expo-sqlite';
 import { PieChart } from 'react-native-chart-kit';
 import { Dimensions } from 'react-native';
+import { useTheme } from '../ThemeContext';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -13,6 +13,7 @@ export default function EstatisticaScreen() {
     const [igrejas, setIgrejas] = useState([]);
     const [cargos, setCargos] = useState([]);
     const [db, setDb] = useState(null);
+    const { isDark } = useTheme();
 
     useEffect(() => {
         const initDatabase = async () => {
@@ -83,11 +84,11 @@ export default function EstatisticaScreen() {
     }));
 
     return (
-        <ScrollView style={styles.container}>
-            <Text style={styles.title}>Estatísticas de Visitantes</Text>
-            <Text style={styles.subtitle}>Total de visitantes: {evangelicos + naoEvangelicos}</Text>
-            <Text style={styles.subtitle}>Evangélicos: {evangelicos}</Text>
-            <Text style={styles.subtitle}>Não Evangélicos: {naoEvangelicos}</Text>
+        <ScrollView style={[styles.container, isDark && { backgroundColor: '#181A20' }]}>
+            <Text style={[styles.title, isDark && { color: '#FFD600' }]}>Estatísticas de Visitantes</Text>
+            <Text style={[styles.subtitle, isDark && { color: '#FFD600' }]}>Total de visitantes: {evangelicos + naoEvangelicos}</Text>
+            <Text style={[styles.subtitle, isDark && { color: '#FFD600' }]}>Evangélicos: {evangelicos}</Text>
+            <Text style={[styles.subtitle, isDark && { color: '#FFD600' }]}>Não Evangélicos: {naoEvangelicos}</Text>
             {pieData.length > 0 && (
                 <PieChart
                     data={pieData.map(d => ({
@@ -108,7 +109,7 @@ export default function EstatisticaScreen() {
                     absolute
                 />
             )}
-            <Text style={styles.sectionTitle}>Igrejas dos Evangélicos</Text>
+            <Text style={[styles.sectionTitle, isDark && { color: '#FFD600' }]}>Igrejas dos Evangélicos</Text>
             {churchPieData.length > 0 ? (
                 <PieChart
                     data={churchPieData.map(d => ({
@@ -129,10 +130,10 @@ export default function EstatisticaScreen() {
                     absolute
                 />
             ) : (
-                <Text style={styles.noData}>Nenhuma igreja cadastrada.</Text>
+                <Text style={[styles.noData, isDark && { color: '#ccc' }]}>Nenhuma igreja cadastrada.</Text>
             )}
 
-            <Text style={styles.sectionTitle}>Cargos dos Evangélicos</Text>
+            <Text style={[styles.sectionTitle, isDark && { color: '#FFD600' }]}>Cargos dos Evangélicos</Text>
             {cargosPieData.length > 0 ? (
                 <PieChart
                     data={cargosPieData.map(d => ({
@@ -153,7 +154,7 @@ export default function EstatisticaScreen() {
                     absolute
                 />
             ) : (
-                <Text style={styles.noData}>Nenhum cargo cadastrado.</Text>
+                <Text style={[styles.noData, isDark && { color: '#ccc' }]}>Nenhum cargo cadastrado.</Text>
             )}
         </ScrollView>
     );

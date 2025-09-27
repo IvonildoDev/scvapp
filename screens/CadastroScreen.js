@@ -3,7 +3,7 @@ import { View, Text, TextInput, StyleSheet, Alert, TouchableOpacity, Pressable }
 import { FontAwesome5 } from '@expo/vector-icons';
 import * as SQLite from 'expo-sqlite';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
-
+import { useTheme } from '../ThemeContext';
 
 export default function CadastroScreen({ navigation, route }) {
     const editVisitor = route?.params?.editVisitor;
@@ -14,6 +14,7 @@ export default function CadastroScreen({ navigation, route }) {
     const [hasRole, setHasRole] = useState(editVisitor && editVisitor.hasRole ? editVisitor.hasRole : '');
     const [role, setRole] = useState(editVisitor && editVisitor.role ? editVisitor.role : '');
     const [db, setDb] = useState(null);
+    const { isDark } = useTheme();
 
     // Inicializa o banco de dados
     useEffect(() => {
@@ -93,14 +94,14 @@ export default function CadastroScreen({ navigation, route }) {
 
     return (
         <KeyboardAvoidingView
-            style={{ flex: 1 }}
+            style={{ flex: 1, backgroundColor: isDark ? '#181A20' : '#fff' }}
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
         >
             <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-start', alignItems: 'center', paddingTop: 32 }} keyboardShouldPersistTaps="handled">
-                <View style={styles.container}>
-                    <View style={styles.card}>
-                        <Text style={styles.title}>Cadastro de Visitantes</Text>
+                <View style={[styles.container, isDark && { backgroundColor: '#181A20' }]}>
+                    <View style={[styles.card, isDark && { backgroundColor: '#23272F', borderColor: '#333' }]}>
+                        <Text style={[styles.title, isDark && { color: '#FFD600' }]}>Cadastro de Visitantes</Text>
                         <View style={styles.inputGroup}>
                             <FontAwesome5 name="user" size={18} color="#2a5298" style={styles.inputIcon} />
                             <TextInput

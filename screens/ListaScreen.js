@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, Share, Alert } from 'react-native';
 import { FontAwesome5 } from '@expo/vector-icons';
 import * as SQLite from 'expo-sqlite';
+import { useTheme } from '../ThemeContext';
 
 export default function ListaScreen({ navigation }) {
     const [visitors, setVisitors] = useState([]);
     const [db, setDb] = useState(null);
+    const { isDark } = useTheme();
 
     // Inicializa o banco de dados
     useEffect(() => {
@@ -113,26 +115,39 @@ export default function ListaScreen({ navigation }) {
         ]);
     };
 
-    const renderItem = ({ item }) => (
-        <View style={styles.card}>
+    // Estilos dinâmicos para tema
+    const themedStyles = {
+        container: [styles.container, isDark && { backgroundColor: '#181A20' }],
+        title: [styles.title, isDark && { color: '#FFD600' }],
+        noData: [styles.noData, isDark && { color: '#aaa' }],
+        card: [styles.card, isDark && { backgroundColor: '#23272F', borderColor: '#333' }],
+        name: [styles.name, isDark && { color: '#FFD600' }],
+        info: [styles.info, isDark && { color: '#eee' }],
+        infoValue: [styles.infoValue, isDark && { color: '#FFD600' }],
+        shareAllButton: [styles.shareAllButton, isDark && { backgroundColor: '#333' }],
+        shareButtonText: [styles.shareButtonText, isDark && { color: '#FFD600' }],
+    };
+
+    const renderItem = ({ item, themedStyles: ts = themedStyles }) => (
+        <View style={ts.card}>
             <View style={styles.cardHeader}>
-                <FontAwesome5 name="user" size={22} color="#2a5298" style={{ marginRight: 10 }} />
-                <Text style={styles.name}>{item.name}</Text>
+                <FontAwesome5 name="user" size={22} color={isDark ? '#FFD600' : '#2a5298'} style={{ marginRight: 10 }} />
+                <Text style={ts.name}>{item.name}</Text>
             </View>
-            <View style={styles.cardRow}><FontAwesome5 name="city" size={16} color="#888" style={styles.icon} /><Text style={styles.info}>Cidade: <Text style={styles.infoValue}>{item.city}</Text></Text></View>
-            <View style={styles.cardRow}><FontAwesome5 name="user-friends" size={16} color="#888" style={styles.icon} /><Text style={styles.info}>Evangélico: <Text style={styles.infoValue}>{item.evangelical}</Text></Text></View>
+            <View style={styles.cardRow}><FontAwesome5 name="city" size={16} color={isDark ? '#FFD600' : '#888'} style={styles.icon} /><Text style={ts.info}>Cidade: <Text style={ts.infoValue}>{item.city}</Text></Text></View>
+            <View style={styles.cardRow}><FontAwesome5 name="user-friends" size={16} color={isDark ? '#FFD600' : '#888'} style={styles.icon} /><Text style={ts.info}>Evangélico: <Text style={ts.infoValue}>{item.evangelical}</Text></Text></View>
             {item.evangelical === 'Sim' && (
                 <>
-                    <View style={styles.cardRow}><FontAwesome5 name="church" size={16} color="#888" style={styles.icon} /><Text style={styles.info}>Igreja: <Text style={styles.infoValue}>{item.churchName || 'Não informada'}</Text></Text></View>
+                    <View style={styles.cardRow}><FontAwesome5 name="church" size={16} color={isDark ? '#FFD600' : '#888'} style={styles.icon} /><Text style={ts.info}>Igreja: <Text style={ts.infoValue}>{item.churchName || 'Não informada'}</Text></Text></View>
                     {item.hasRole === 'Sim' && item.role ? (
                         <View style={styles.cardRow}>
-                            <FontAwesome5 name="user-tie" size={16} color="#888" style={styles.icon} />
-                            <Text style={styles.info}>Cargo: <Text style={styles.infoValue}>{item.role}</Text></Text>
+                            <FontAwesome5 name="user-tie" size={16} color={isDark ? '#FFD600' : '#888'} style={styles.icon} />
+                            <Text style={ts.info}>Cargo: <Text style={ts.infoValue}>{item.role}</Text></Text>
                         </View>
                     ) : null}
                 </>
             )}
-            <View style={styles.cardRow}><FontAwesome5 name="calendar-alt" size={16} color="#888" style={styles.icon} /><Text style={styles.info}>Data: <Text style={styles.infoValue}>{item.date}</Text></Text></View>
+            <View style={styles.cardRow}><FontAwesome5 name="calendar-alt" size={16} color={isDark ? '#FFD600' : '#888'} style={styles.icon} /><Text style={ts.info}>Data: <Text style={ts.infoValue}>{item.date}</Text></Text></View>
             <View style={styles.cardActions}>
                 <TouchableOpacity
                     style={[styles.actionButton, styles.editButton]}
@@ -155,20 +170,20 @@ export default function ListaScreen({ navigation }) {
     );
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Lista de Visitantes</Text>
+        <View style={themedStyles.container}>
+            <Text style={themedStyles.title}>Lista de Visitantes</Text>
             {visitors.length === 0 ? (
-                <Text style={styles.noData}>Nenhum visitante cadastrado.</Text>
+                <Text style={themedStyles.noData}>Nenhum visitante cadastrado.</Text>
             ) : (
                 <>
                     <FlatList
                         data={visitors}
                         keyExtractor={item => item.id.toString()}
-                        renderItem={renderItem}
+                        renderItem={(props) => renderItem({ ...props, themedStyles })}
                     />
-                    <TouchableOpacity style={styles.shareAllButton} onPress={shareAll}>
-                        <FontAwesome5 name="whatsapp" size={18} color="#fff" style={{ marginRight: 8 }} />
-                        <Text style={styles.shareButtonText}>Compartilhar Todos no WhatsApp</Text>
+                    <TouchableOpacity style={themedStyles.shareAllButton} onPress={shareAll}>
+                        <FontAwesome5 name="whatsapp" size={18} color={isDark ? '#FFD600' : '#fff'} style={{ marginRight: 8 }} />
+                        <Text style={themedStyles.shareButtonText}>Compartilhar Todos no WhatsApp</Text>
                     </TouchableOpacity>
                 </>
             )}
